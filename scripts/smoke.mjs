@@ -4,7 +4,14 @@ const base = process.env.TEST_BASE_URL || 'http://127.0.0.1:4175/mona-static/';
 const browser = await chromium.launch({headless: true});
 const page = await browser.newPage({viewport: {width: 1365, height: 850}});
 const failures = [];
+const diagnostics = [];
 page.on('pageerror', error => failures.push('JavaScript exception: ' + error.message));
+page.on('console', message => {
+  if (message.type() === 'error') diagnostics.push('console error: ' + message.text());
+});
+page.on('requestfailed', request => {
+  diagnostics.push('request failed: ' + request.url() + ' (' + (request.failure()?.errorText || 'unknown') + ')');
+});
 page.on('response', response => {
   if (response.url().startsWith(base) && response.status() >= 400) {
     failures.push('HTTP ' + response.status() + ' ' + response.url());
@@ -31,6 +38,10 @@ try {
   }
   if (failures.length) throw new Error(failures.join('\n'));
   console.log('PASS: calculator, team configuration, UID JSON import view and static asset loaded without same-origin 404s');
+} catch (error) {
+  // Print what the page reported before a wait timed out, so CI logs show the cause.
+  for (const line of [...failures, ...diagnostics]) console.error(line);
+  throw error;
 } finally {
   await browser.close();
 }
