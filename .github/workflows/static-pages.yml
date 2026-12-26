@@ -46,16 +46,25 @@ jobs:
         working-directory: upstream
         run: npm ci --legacy-peer-deps
 
-      # Upstream v7.2.06 and v7.2.07 require @ctrl/tinycolor from
-      # script/postcss-mona-colors.cjs without declaring it; v8 pins 4.2.0.
+      # Upstream v7.2.06 and v7.2.07 import packages that their package.json
+      # and lockfile do not declare. Install the versions v8 declares, and
+      # only the ones npm ci did not already provide.
       - name: Add build packages upstream forgot to declare
         working-directory: upstream
         shell: bash
         run: |
-          if node -e "require.resolve('@ctrl/tinycolor')" 2>/dev/null; then
-            echo "@ctrl/tinycolor already installed"
-          elif grep -q "@ctrl/tinycolor" script/postcss-mona-colors.cjs 2>/dev/null; then
-            npm install --no-save --legacy-peer-deps --ignore-scripts @ctrl/tinycolor@4.2.0
+          missing=()
+          for spec in @ctrl/tinycolor@4.2.0 @vueuse/core@9.13.0; do
+            name="${spec%@*}"
+            if node -e "require.resolve('$name/package.json')" 2>/dev/null; then
+              echo "$name already installed"
+            elif grep -rqF "'$name'" src script 2>/dev/null; then
+              missing+=("$spec")
+            fi
+          done
+          if (( ${#missing[@]} )); then
+            echo "Installing undeclared upstream packages: ${missing[*]}"
+            npm install --no-save --legacy-peer-deps --ignore-scripts "${missing[@]}"
           fi
 
       - name: Apply static web compatibility
