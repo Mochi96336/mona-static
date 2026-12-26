@@ -33,23 +33,23 @@ update('src/platform/native.mjs',
   "if (['127.0.0.1','localhost'].includes(location.hostname)) {",
   "if (!process.env.MONA_STATIC && ['127.0.0.1','localhost'].includes(location.hostname)) {");
 
-update('src/api/misc.js',
-  'if (process.env.MONA_MOBILE) {',
-  'if (process.env.MONA_MOBILE || process.env.MONA_STATIC) {');
+// v8 removed the MONA_MOBILE branch from src/api/misc.js, and nothing in the
+// upstream source calls getComputeResultAnalysis, so there is no patch to apply.
 
+// Skip the desktop updater, patch checks and online DSL refresh at startup.
 update('src/App.vue',
-  "onMounted(() => {\n    window.addEventListener(MANUAL_UPDATE_EVENT, manualCheck)",
-  "onMounted(() => {\n    if (process.env.MONA_STATIC) return;\n    window.addEventListener(MANUAL_UPDATE_EVENT, manualCheck)");
+  "\nonMounted(() => {\n",
+  "\nonMounted(() => {\n    if (process.env.MONA_STATIC) return;\n");
 
 update('src/components/import/MiyousheImport.vue',
   "<script setup>\n",
   "<script setup>\nconst staticSite = process.env.MONA_STATIC === true\n");
 update('src/components/import/MiyousheImport.vue',
-  '<div class="mys-login">',
-  '<div v-if="!staticSite" class="mys-login">');
+  '<section v-if="panel === panels.cookie" class="mys-login">',
+  '<section v-if="!staticSite && panel === panels.cookie" class="mys-login">');
 update('src/components/import/MiyousheImport.vue',
-  "onMounted(async () => {\n    const run = generation",
-  "onMounted(async () => {\n    if (staticSite) return\n    const run = generation");
+  "onMounted(async () => {\n",
+  "onMounted(async () => {\n    if (staticSite) return\n");
 
 update('src/router/router.js',
   'if (to.path === "/import") {',

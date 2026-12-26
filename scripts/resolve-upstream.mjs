@@ -15,13 +15,18 @@ async function json(path) {
   return response.json();
 }
 
+// Upstream used three-part tags (v7.2.03) and switched to four parts (v8.0.1.0).
+// Accept three or more numeric parts and treat missing trailing parts as 0.
 function compare(a, b) {
   const parse = value => {
-    if (!/^v\d+\.\d+\.\d+$/.test(value)) throw new Error('Unexpected release tag: ' + value);
+    if (!/^v\d+(\.\d+){2,}$/.test(value)) throw new Error('Unexpected release tag: ' + value);
     return value.substring(1).split('.').map(Number);
   };
   const x = parse(a), y = parse(b);
-  for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] - y[i];
+  for (let i = 0; i < Math.max(x.length, y.length); i++) {
+    const difference = (x[i] ?? 0) - (y[i] ?? 0);
+    if (difference !== 0) return difference;
+  }
   return 0;
 }
 

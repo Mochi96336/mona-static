@@ -8,7 +8,7 @@ This repository is an independent deployment experiment, not a fork maintained b
 
 Upstream: https://github.com/TwiceDrop/genshin_artifact
 
-Pinned upstream: release v7.2.03, commit 21dcfb2276ca52fa19f543d98c0b8d69ecf471f4.
+Pinned upstream: release v8.0.1.0, commit 7799b99bb029cdb1e9362b5bdfea9fc555c34f79.
 
 ## Workflow
 
