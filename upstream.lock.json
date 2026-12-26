@@ -1,5 +1,6 @@
 {
   "repository": "TwiceDrop/genshin_artifact",
-  "tag": "v7.2.03",
-  "commit": "21dcfb2276ca52fa19f543d98c0b8d69ecf471f4"
+  "tag": "v7.2.07",
+  "commit": "6df0e35f4c262a0a53c37ff15b6a5dcbe829ab3a",
+  "supportedMajor": 7
 }

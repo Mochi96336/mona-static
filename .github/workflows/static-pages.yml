@@ -46,6 +46,27 @@ jobs:
         working-directory: upstream
         run: npm ci --legacy-peer-deps
 
+      # Upstream v7.2.06 and v7.2.07 import packages that their package.json
+      # and lockfile do not declare. Install the versions v8 declares, and
+      # only the ones npm ci did not already provide.
+      - name: Add build packages upstream forgot to declare
+        working-directory: upstream
+        shell: bash
+        run: |
+          missing=()
+          for spec in @ctrl/tinycolor@4.2.0 @vueuse/core@9.13.0; do
+            name="${spec%@*}"
+            if node -e "require.resolve('$name/package.json')" 2>/dev/null; then
+              echo "$name already installed"
+            elif grep -rqF "'$name'" src script 2>/dev/null; then
+              missing+=("$spec")
+            fi
+          done
+          if (( ${#missing[@]} )); then
+            echo "Installing undeclared upstream packages: ${missing[*]}"
+            npm install --no-save --legacy-peer-deps --ignore-scripts "${missing[@]}"
+          fi
+
       - name: Apply static web compatibility
         shell: bash
         run: node scripts/patch-upstream.mjs upstream "/${{ github.event.repository.name }}/"

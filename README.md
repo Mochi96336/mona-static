@@ -8,7 +8,9 @@ This repository is an independent deployment experiment, not a fork maintained b
 
 Upstream: https://github.com/TwiceDrop/genshin_artifact
 
-Pinned upstream: release v7.2.03, commit 21dcfb2276ca52fa19f543d98c0b8d69ecf471f4.
+Pinned upstream: release v7.2.07, commit 6df0e35f4c262a0a53c37ff15b6a5dcbe829ab3a.
+
+The daily build follows stable releases only up to `supportedMajor` in upstream.lock.json (currently 7). Upstream v8 runs every calculation in a native host (the Tauri desktop app or the Android plugin) and throws "Native calculation host unavailable" in a plain browser, so a static v8 build would load but could not calculate.
 
 ## Workflow
 
@@ -25,7 +27,7 @@ Pinned upstream: release v7.2.03, commit 21dcfb2276ca52fa19f543d98c0b8d69ecf471f
 - Legacy share-code URLs and remote community statistics require compatibility work.
 - WebGPU varies by browser/device. CPU support is the baseline.
 - The test is only a smoke test, not a full numerical regression suite.
-- Once merged, the workflow checks the latest stable TwiceDrop release on a daily schedule. Each candidate is independently compiled and tested; a failure leaves the previously published site unchanged. Pull requests keep the pinned baseline for reproducibility.
+- Once merged, the workflow checks the newest stable TwiceDrop release within `supportedMajor` on a daily schedule. Each candidate is independently compiled and tested; a failure leaves the previously published site unchanged. Pull requests keep the pinned baseline for reproducibility.
 - External game images may require remote third-party hosts.
 
 ## Enable GitHub Pages
