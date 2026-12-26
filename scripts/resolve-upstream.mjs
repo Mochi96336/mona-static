@@ -30,10 +30,21 @@ function compare(a, b) {
   return 0;
 }
 
+// Upstream v8 moved every calculation to a native host (Tauri desktop or the
+// Android plugin), so a v8 build loads in a browser but cannot calculate.
+// Follow only stable releases up to the supported major version.
+const supportedMajor = locked.supportedMajor;
+if (!Number.isInteger(supportedMajor)) throw new Error('upstream.lock.json needs an integer supportedMajor');
+const major = value => Number(value.substring(1).split('.')[0]);
+if (major(locked.tag) > supportedMajor) throw new Error('Pinned tag is newer than supportedMajor: ' + locked.tag);
+
 let tag = locked.tag, commit = locked.commit;
 if (latestRequested) {
-  const release = await json('releases/latest');
-  if (!release || release.draft || release.prerelease) throw new Error('Latest release is not stable');
+  const releases = await json('releases?per_page=100');
+  const candidates = releases.filter(release => !release.draft && !release.prerelease
+    && /^v\d+(\.\d+){2,}$/.test(release.tag_name) && major(release.tag_name) <= supportedMajor);
+  if (!candidates.length) throw new Error('No stable release found for major version ' + supportedMajor);
+  const release = candidates.reduce((best, next) => compare(next.tag_name, best.tag_name) > 0 ? next : best);
   if (compare(release.tag_name, tag) >= 0) {
     tag = release.tag_name;
     const ref = await json('git/ref/tags/' + encodeURIComponent(tag));
