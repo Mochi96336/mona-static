@@ -55,6 +55,23 @@ update('src/router/router.js',
   'if (to.path === "/import") {',
   'if (to.path === "/import") {\n        if (process.env.MONA_STATIC) { next({ name: "artifact" }); return }');
 
+// v7.2.06+ sends the first navigation to a login page unless offline mode was
+// chosen or the local account service reports a signed-in user. A static site
+// has no local service, so it is always offline and never follows cloud sync.
+update('src/platform/login-gate.mjs',
+  "export function isOfflineChosen() {\n",
+  "export function isOfflineChosen() {\n    if (process.env.MONA_STATIC) return true\n");
+update('src/platform/login-gate.mjs',
+  "export function followCloudSession(sync, { api = cloudApi, events = globalThis.window } = {}) {\n",
+  "export function followCloudSession(sync, { api = cloudApi, events = globalThis.window } = {}) {\n    if (process.env.MONA_STATIC) return Promise.resolve()\n");
+
+// v7.2.06+ also sends web visitors of the calculator and team optimization
+// pages to a notice asking them to install the desktop program. Both pages
+// still run on WASM in the browser, so the static site skips that notice.
+update('src/platform/web-version.mjs',
+  "return !development && !native && !tauri",
+  "return !process.env.MONA_STATIC && !development && !native && !tauri");
+
 // Absolute URLs in the upstream generated catalog do not respect Vue publicPath.
 // Rewrite those asset paths for GitHub Pages' project subdirectory.
 let replaced = 0;
